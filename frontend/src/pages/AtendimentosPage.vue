@@ -52,44 +52,14 @@
         >Cadastrar atendimento →</RouterLink
       >
     </div>
-    <div v-else class="table-wrap">
-      <table>
-        <thead>
-          <tr>
-            <th>CLIENTE</th>
-            <th>DATA E HORÁRIO</th>
-            <th>RESPONSÁVEL</th>
-            <th>STATUS</th>
-            <th><span class="sr-only">Ações</span></th>
-          </tr>
-        </thead>
-        <tbody>
-          <tr v-for="a in filtrados" :key="a.id">
-            <td>
-              <strong>{{ a.nome_cliente }}</strong
-              ><small>{{ a.telefone }}</small>
-            </td>
-            <td>
-              <strong>{{ formatarData(a.data) }}</strong
-              ><small>{{ a.horario?.slice(0, 5) }}</small>
-            </td>
-            <td>{{ a.responsaveis?.nome || "—" }}</td>
-            <td><StatusBadge :status="a.status" /></td>
-            <td class="actions">
-              <RouterLink :to="`/atendimentos/${a.id}`">Editar</RouterLink
-              ><button @click="excluir(a.id)">Excluir</button>
-            </td>
-          </tr>
-        </tbody>
-      </table>
-    </div>
+    <AtendimentosTable v-else :atendimentos="filtrados" @excluir="excluir" />
   </div>
 </template>
 
 <script setup>
 import { ref, computed, onMounted } from "vue";
 import { atendimentos } from "../services/api";
-import StatusBadge from "../components/StatusBadge.vue";
+import AtendimentosTable from "../components/AtendimentosTable.vue";
 const lista = ref([]),
   carregando = ref(true),
   erro = ref(""),
@@ -114,11 +84,6 @@ async function carregar() {
   } finally {
     carregando.value = false;
   }
-}
-function formatarData(data) {
-  if (!data) return "";
-  const [ano, mes, dia] = data.split("-");
-  return `${dia}/${mes}/${ano}`;
 }
 async function excluir(id) {
   if (!confirm("Deseja excluir este atendimento?")) return;
@@ -188,63 +153,6 @@ onMounted(carregar);
   font-size: 12px;
   white-space: nowrap;
 }
-.table-wrap {
-  background: #fffefa;
-  border: 1px solid #eee7de;
-  border-radius: 15px;
-  overflow-x: auto;
-  box-shadow: 0 10px 30px #422b1508;
-}
-table {
-  width: 100%;
-  min-width: 700px;
-  border-collapse: collapse;
-}
-th {
-  padding: 17px 20px;
-  background: #f5f0e8;
-  color: #8f7f6d;
-  font-size: 10px;
-  letter-spacing: 0.11em;
-  font-weight: 800;
-}
-td {
-  padding: 20px;
-  border-top: 1px solid #f0eae2;
-  color: #5d5044;
-  font-size: 13px;
-}
-tbody tr:hover {
-  background: #fdfaf5;
-}
-td strong,
-td small {
-  display: block;
-}
-td strong {
-  color: #433023;
-  font-weight: 800;
-}
-td small {
-  color: #9d9185;
-  margin-top: 3px;
-}
-.actions {
-  white-space: nowrap;
-  text-align: right;
-}
-.actions a,
-.actions button {
-  border: 0;
-  background: transparent;
-  color: #a77b33;
-  font-size: 12px;
-  font-weight: 800;
-  padding: 7px;
-}
-.actions button {
-  color: #b65243;
-}
 .feedback {
   min-height: 260px;
   background: #fffefa;
@@ -283,13 +191,6 @@ td small {
   font-size: 30px;
   color: #ac7e33;
   margin-bottom: 15px;
-}
-.sr-only {
-  position: absolute;
-  width: 1px;
-  height: 1px;
-  overflow: hidden;
-  clip: rect(0, 0, 0, 0);
 }
 @media (max-width: 650px) {
   .top {

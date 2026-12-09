@@ -63,6 +63,7 @@ O **WS Agenda Online** é um sistema de gerenciamento de atendimentos para a emp
 | id    | uuid | Chave primária                     |
 | nome  | text | Nome do responsável                |
 | tipo  | text | Tipo (ex: Corretora, Colaboradora) |
+| created_at | timestamptz | Data de criação |
 
 ### Tabela `atendimentos`
 
@@ -77,6 +78,8 @@ O **WS Agenda Online** é um sistema de gerenciamento de atendimentos para a emp
 | responsavel_id  | uuid | FK para responsaveis             |
 | status          | text | Agendado / Concluído / Cancelado |
 | observacoes     | text | Observações opcionais            |
+| created_at      | timestamptz | Data de criação           |
+| updated_at      | timestamptz | Data da última alteração  |
 
 ### Tabela `clientes`
 
@@ -97,11 +100,15 @@ View SQL no Supabase que calcula os totais exibidos no dashboard.
 ## 🗂️ Estrutura do Projeto
 
 ```
-agendaOnline/
-├── backend/
+ws_agenda/
+├── README.md
+├── database/
+│   └── schema.sql              # Criação das tabelas responsaveis e atendimentos
+│
+├── backend/                    # API REST (Express + Supabase)
 │   ├── server.js               # Ponto de entrada do servidor
 │   ├── package.json
-│   ├── .env                    # Variáveis de ambiente (não versionar)
+│   ├── .env.example            # Modelo das variáveis de ambiente
 │   └── src/
 │       ├── app.js              # Configuração do Express e rotas
 │       ├── config/
@@ -113,17 +120,21 @@ agendaOnline/
 │           ├── atendimentoRoutes.js
 │           └── responsavelRoutes.js
 │
-└── frontend/
+└── frontend/                   # SPA (Vue 3 + Vite)
     ├── index.html
     ├── vite.config.js
     ├── package.json
-    ├── .env                    # Variáveis de ambiente (não versionar)
+    ├── .env.example            # Modelo das variáveis de ambiente
+    ├── public/                 # Logos e favicon
     └── src/
         ├── main.js             # Inicialização do Vue + Pinia + Router
         ├── App.vue             # Componente raiz
         ├── components/
-        │   ├── AppHeader.vue   # Navbar com navegação e logout
-        │   └── StatusBadge.vue # Badge colorido de status
+        │   ├── AppHeader.vue          # Navbar com navegação e logout
+        │   ├── AtendimentosTable.vue  # Tabela da listagem de atendimentos
+        │   ├── DashboardHero.vue      # Banner de destaque do dashboard
+        │   ├── MetricCard.vue         # Card de indicador do dashboard
+        │   └── StatusBadge.vue        # Badge colorido de status
         ├── pages/
         │   ├── LoginPage.vue
         │   ├── DashboardPage.vue
@@ -137,59 +148,71 @@ agendaOnline/
             └── authStore.js    # Estado de autenticação com Pinia
 ```
 
+Os arquivos `.env` não são versionados: cada pasta traz um `.env.example` para servir de modelo.
+
 ---
 
 ## 🚀 Como Executar o Projeto
 
 ### Pré-requisitos
 
-- Node.js 20 ou superior
-- Conta no [Supabase](https://supabase.com) com as tabelas criadas
+- Node.js 20.19+ ou 22.12+ (exigência do Vite 8)
+- Conta no [Supabase](https://supabase.com)
 
 ### 1. Clone o repositório
 
 ```bash
-git clone https://github.com/seu-usuario/agendaOnline.git
-cd agendaOnline
+git clone https://github.com/seu-usuario/ws_agenda.git
+cd ws_agenda
 ```
 
-### 2. Configure o Back-end
+### 2. Crie o banco de dados
+
+No **SQL Editor** do Supabase, execute o conteúdo de [`database/schema.sql`](database/schema.sql). Ele cria as tabelas `responsaveis` e `atendimentos`. Cadastre pelo menos um responsável para o formulário funcionar. A view `dashboard_indicadores`, usada pelo dashboard, precisa ser criada à parte.
+
+### 3. Configure e rode o Back-end
 
 ```bash
 cd backend
 npm install
+cp .env.example .env
 ```
 
-Crie o arquivo `.env` na pasta `backend/`:
+Preencha o `.env`:
 
-```env
-SUPABASE_URL=https://seu-projeto.supabase.co
-SUPABASE_KEY=sua-service-role-key
-PORT=3000
-```
+| Variável       | Descrição                                       |
+| -------------- | ----------------------------------------------- |
+| `SUPABASE_URL` | URL do projeto Supabase                         |
+| `SUPABASE_KEY` | Chave do Supabase (service role) usada pela API |
+| `PORT`         | Porta da API (padrão `3000`)                    |
 
 Inicie o servidor:
 
 ```bash
-npm run dev
+npm run dev     # com nodemon (recarrega ao salvar)
+# ou
+npm start       # node puro
 ```
 
-O servidor estará disponível em `http://localhost:3000`
+A API estará disponível em `http://localhost:3000`.
 
-### 3. Configure o Front-end
+### 4. Configure e rode o Front-end
+
+Em outro terminal, a partir da raiz do repositório:
 
 ```bash
-cd ../frontend
+cd frontend
 npm install
+cp .env.example .env
 ```
 
-Crie o arquivo `.env` na pasta `frontend/`:
+Preencha o `.env`:
 
-```env
-VITE_SUPABASE_URL=https://seu-projeto.supabase.co
-VITE_SUPABASE_ANON_KEY=sua-anon-key
-VITE_API_URL=http://localhost:3000
-```
+| Variável                 | Descrição                                                    |
+| ------------------------ | ------------------------------------------------------------ |
+| `VITE_SUPABASE_URL`      | URL do projeto Supabase                                      |
+| `VITE_SUPABASE_ANON_KEY` | Chave pública (anon) do Supabase, usada no login             |
+| `VITE_API_URL`           | URL do backend. Opcional: o padrão é `http://localhost:3000` |
 
 Inicie o front-end:
 
@@ -197,7 +220,9 @@ Inicie o front-end:
 npm run dev
 ```
 
-O sistema estará disponível em `http://localhost:5173`
+O sistema estará disponível em `http://localhost:5173`.
+
+Para gerar o build de produção: `npm run build` (saída em `frontend/dist/`).
 
 ---
 
