@@ -36,3 +36,16 @@ create index if not exists atendimentos_data_horario_idx
 
 create index if not exists atendimentos_responsavel_id_idx
   on public.atendimentos (responsavel_id);
+
+-- Row Level Security
+--
+-- Só o backend acessa estas tabelas, usando a chave service_role, que
+-- ignora o RLS. O frontend usa a chave anon apenas para o login
+-- (Supabase Auth) e não consulta tabelas direto.
+--
+-- Por isso não há policies: com RLS ligado e nenhuma policy, as roles
+-- anon e authenticated não leem nem escrevem nada pela API do Supabase.
+-- Se um dia o frontend passar a consultar alguma tabela direto, crie a
+-- policy específica para esse caso.
+alter table public.responsaveis enable row level security;
+alter table public.atendimentos enable row level security;

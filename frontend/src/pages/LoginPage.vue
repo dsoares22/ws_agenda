@@ -3,7 +3,7 @@
     <section class="login-story" aria-label="WS Assessoria Comercial">
       <img
         class="story-logo"
-        src="/ws-logo.png"
+        src="/ws-logo.webp"
         alt="WS Assessoria Comercial"
       />
       <div class="story-content">
@@ -21,7 +21,7 @@
       <div class="login-box">
         <img
           class="mobile-logo"
-          src="/ws-logo.png"
+          src="/ws-logo.webp"
           alt="WS Assessoria Comercial"
         />
         <h2>Entrar na agenda</h2>
