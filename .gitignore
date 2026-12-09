@@ -1,4 +1,4 @@
-# Credenciais e configuracoes locais
+# Credenciais e configurações locais
 .env
 .env.*
 !.env.example
@@ -11,8 +11,21 @@ credentials/
 *.p12
 *.pfx
 
-# Dependencias e logs locais
+# Dependências, builds e caches
 node_modules/
-.DS_Store
+dist/
+dist-ssr/
+.vite/
+coverage/
+
+# Logs
 logs/
 *.log
+
+# Arquivos de sistema
+.DS_Store
+Thumbs.db
+
+# Editores
+.idea/
+.vscode/
