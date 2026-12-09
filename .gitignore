@@ -1,6 +1,7 @@
 # Credenciais e configuracoes locais
 .env
 .env.*
+!.env.example
 *.local
 .npmrc
 secrets/
@@ -12,5 +13,6 @@ credentials/
 
 # Dependencias e logs locais
 node_modules/
+.DS_Store
 logs/
 *.log
